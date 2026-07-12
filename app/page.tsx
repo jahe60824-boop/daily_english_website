@@ -190,6 +190,44 @@ const quotes = [
   ["Be proud of how far you have come.","別忘了為自己已走過的路感到驕傲。"],
 ];
 
+const dailyRoots = [
+  {root:"spect / spec",meaning:"看（look）",items:[
+    ["inspect","檢查；視察","overlook","忽略；漏看","We inspect every application before sending it to the hiring manager.","我們會先檢查每份履歷，再交給用人主管。"],
+    ["respect","尊重","disrespect","不尊重","Good managers respect different working styles.","好的主管會尊重不同的工作方式。"],
+    ["prospect","前景；潛在對象","dead end","沒有前景的局面","The candidate has strong prospects for long-term growth.","這位候選人具有良好的長期發展前景。"],
+    ["perspective","觀點；視角","bias","偏見；偏頗","Let’s consider the issue from the employee’s perspective.","讓我們從員工的角度思考這個問題。"],
+    ["suspect","懷疑","trust","信任","We suspect the delay was caused by incomplete information.","我們懷疑延誤是由資料不完整造成的。"],
+  ]},
+  {root:"tract",meaning:"拉；牽引（pull）",items:[
+    ["attract","吸引","repel","排斥","A clear job description helps attract qualified candidates.","清楚的職務說明有助於吸引合格候選人。"],
+    ["distract","使分心","focus","專注","Turn off notifications if they distract you from deep work.","如果通知會讓你分心，進行深度工作時就把它關掉。"],
+    ["contract","合約","termination","終止；解約","Please review the employment contract before signing it.","簽署前請先審閱聘僱合約。"],
+    ["extract","提取；摘錄","insert","插入","We extracted the key skills from the interview notes.","我們從面試紀錄中提取了關鍵技能。"],
+    ["retract","撤回","confirm","確認","The company retracted the earlier announcement.","公司撤回了先前的公告。"],
+  ]},
+  {root:"port",meaning:"帶；運送（carry）",items:[
+    ["support","支持；支援","oppose","反對","HR will support managers during the transition.","人資會在轉換期間支援各主管。"],
+    ["transport","運送；交通","retain","保留","Public transport is convenient in this city.","這座城市的大眾運輸很方便。"],
+    ["portable","便於攜帶的","fixed","固定的","This portable charger is useful when traveling.","這款行動電源在旅行時很實用。"],
+    ["import","進口；匯入","export","出口；匯出","You can import the candidate list into the system.","你可以把候選人名單匯入系統。"],
+    ["report","報告；回報","conceal","隱瞞","Please report any attendance issue to HR.","如有任何出勤問題，請向人資回報。"],
+  ]},
+  {root:"form",meaning:"形狀；形成（shape）",items:[
+    ["transform","轉型；改變","preserve","維持；保存","AI can transform how we screen résumés.","AI 可以改變我們篩選履歷的方式。"],
+    ["inform","通知；告知","withhold","隱瞞；保留不說","Please inform the candidate of the interview result.","請通知候選人面試結果。"],
+    ["reform","改革；改進","maintain","維持原狀","The company plans to reform its performance system.","公司計畫改革績效制度。"],
+    ["conform","遵守；符合","deviate","偏離","All documents must conform to the new format.","所有文件都必須符合新格式。"],
+    ["uniform","一致的；制服","varied","多樣的","We need a uniform process across all departments.","我們需要一套適用所有部門的一致流程。"],
+  ]},
+  {root:"mit / miss",meaning:"送；放出（send）",items:[
+    ["submit","提交","withhold","扣留；不提交","Please submit the evaluation form by Friday.","請在星期五前提交評估表。"],
+    ["commit","承諾；投入","withdraw","退出；撤回","We are committed to improving the candidate experience.","我們致力於改善候選人體驗。"],
+    ["permit","允許；許可","prohibit","禁止","The policy permits employees to work remotely once a week.","此政策允許員工每週遠端工作一次。"],
+    ["transmit","傳送；傳播","block","阻擋","The system securely transmits employee data.","系統會安全地傳送員工資料。"],
+    ["omit","省略；遺漏","include","包含","Do not omit specific examples from your feedback.","回饋中不要省略具體事例。"],
+  ]},
+];
+
 function Speaker({text,label="播放美式發音"}:{text:string,label?:string}){
   const [playing,setPlaying]=useState(false);
   const speak=(e:React.MouseEvent)=>{e.stopPropagation();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;u.onstart=()=>setPlaying(true);u.onend=()=>setPlaying(false);u.onerror=()=>setPlaying(false);speechSynthesis.speak(u)};
@@ -197,7 +235,7 @@ function Speaker({text,label="播放美式發音"}:{text:string,label?:string}){
 }
 
 export default function Home(){
-  const [tab,setTab]=useState<"today"|"roots"|"quote">("today");
+  const [tab,setTab]=useState<"today"|"roots"|"quiz">("today");
   const [index,setIndex]=useState(0);
   const [learned,setLearned]=useState<number[]>([]);
   const [query,setQuery]=useState("");
@@ -205,13 +243,14 @@ export default function Home(){
   const mark=()=>{const next=learned.includes(index)?learned.filter(x=>x!==index):[...learned,index];setLearned(next);localStorage.setItem("english-learned",JSON.stringify(next))};
   const w=words[index];
   const quote=quotes[new Date().getDate()%quotes.length];
+  const dailyRoot=dailyRoots[new Date().getDate()%dailyRoots.length];
   const filtered=useMemo(()=>roots.filter(r=>`${r.root}${r.meaning}${r.word}${r.opposite}`.toLowerCase().includes(query.toLowerCase())),[query]);
   return <main>
     <header><div className="brand"><span className="logo">A</span><div><h1>每日英文<span>力</span></h1><p>Daily English Power</p></div></div><div className="streak"><span>◆</span><div>連續學習<strong>7</strong>天</div></div></header>
     <nav aria-label="主要學習區">
       <button className={tab==="today"?"active":""} onClick={()=>setTab("today")}><i>◎</i> 今日 10 字</button>
       <button className={tab==="roots"?"active":""} onClick={()=>setTab("roots")}><i>▤</i> 字根庫 <b>{roots.length}+</b></button>
-      <button className={tab==="quote"?"active":""} onClick={()=>setTab("quote")}><i>◇</i> 每日一句</button>
+      <button className={tab==="quiz"?"active":""} onClick={()=>setTab("quiz")}><i>◇</i> 單字測驗</button>
     </nav>
 
     {tab==="today"&&<section className="dashboard">
@@ -229,9 +268,26 @@ export default function Home(){
       <QuoteCard quote={quote}/>
     </section>}
 
-    {tab==="roots"&&<section className="rootswrap"><div className="sectionhead"><div><p>WORD ROOT LAB</p><h2>用字根建立單字網絡</h2><span>從最常用字根出發，連結工作、生活與旅遊情境。</span></div><div className="rootcount"><strong>{roots.length}</strong><small>個常用字根</small></div></div><div className="search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋字根、意思、單字或反義詞…"/><em>{filtered.length} 組結果</em></div><div className="rootgrid">{filtered.map(r=><article className="rootcard" key={r.id}><div className="rootno">{String(r.id).padStart(3,"0")}</div><h3>{r.root}</h3><p>{r.meaning}</p><div><span>延伸單字</span><button onClick={()=>{const u=new SpeechSynthesisUtterance(r.word);u.lang="en-US";speechSynthesis.speak(u)}}>{r.word} <b>◖))</b></button></div><div className="opp"><span>常見反義詞</span><button onClick={()=>{const u=new SpeechSynthesisUtterance(r.opposite);u.lang="en-US";speechSynthesis.speak(u)}}>{r.opposite} <b>◖))</b></button></div></article>)}</div></section>}
-    {tab==="quote"&&<section className="quotePage"><QuoteCard quote={quote}/><div className="quoteNote"><p>DAILY MINDSET</p><h2>每天帶走一句，讓英文成為你的內在語言。</h2><span>點擊英文句子或發音鍵，跟著美式發音朗讀三次。</span><div><b>01</b> 聽一次 <i/> <b>02</b> 跟讀兩次 <i/> <b>03</b> 不看文字說一次</div></div></section>}
+    {tab==="roots"&&<section className="rootswrap"><div className="sectionhead"><div><p>WORD ROOT LAB</p><h2>用字根建立單字網絡</h2><span>每天深入 1 個常用字根，再探索完整字根庫。</span></div><div className="rootcount"><strong>{roots.length}</strong><small>個常用字根</small></div></div>
+      <article className="dailyroot"><div className="dailyrootHead"><div><small>DAILY ROOT・今日字根</small><h2>{dailyRoot.root}</h2><p>{dailyRoot.meaning}</p></div><span>5 WORDS</span></div><div className="dailywords">{dailyRoot.items.map((item,i)=><div className="dailyword" key={item[0]}><div className="rank">0{i+1}</div><div className="term"><button onClick={()=>speakNow(item[0])}>{item[0]} <b>◖))</b></button><span>{item[1]}</span></div><div className="versus"><small>常見反義詞</small><button onClick={()=>speakNow(item[2])}>{item[2]} <b>◖))</b></button><span>{item[3]}</span></div><div className="rootexample"><button onClick={()=>speakNow(item[4])}>{item[4]} <b>◖))</b></button><span>{item[5]}</span></div></div>)}</div></article>
+      <div className="libraryTitle"><div><small>COMPLETE LIBRARY</small><h3>完整字根庫</h3></div><p>延伸字、中文、反義詞與例句</p></div><div className="search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋字根、意思、單字或反義詞…"/><em>{filtered.length} 組結果</em></div><div className="rootgrid">{filtered.map(r=><article className="rootcard" key={r.id}><div className="rootno">{String(r.id).padStart(3,"0")}</div><h3>{r.root}</h3><p>{r.meaning}</p><div><span>延伸單字</span><button onClick={()=>speakNow(r.word)}>{r.word} <b>◖))</b></button></div><p className="wordZh"><b>中文：</b>{r.meaning}的相關用語</p><div className="opp"><span>常見反義詞</span><button onClick={()=>speakNow(r.opposite)}>{r.opposite} <b>◖))</b></button></div><p className="wordZh"><b>中文：</b>與「{r.meaning}」相反或對比的概念</p><div className="libraryExample"><span>例句</span><button onClick={()=>speakNow(`The key contrast is between ${r.word} and ${r.opposite}.`)}>The key contrast is between {r.word} and {r.opposite}. <b>◖))</b></button><small>關鍵差異在於 {r.word} 與 {r.opposite} 之間的對比。</small></div></article>)}</div></section>}
+    {tab==="quiz"&&<Quiz/>}
   </main>
+}
+
+function speakNow(text:string){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}
+
+function Quiz(){
+  const [mode,setMode]=useState<"read"|"listen">("read");
+  const [q,setQ]=useState(0);
+  const [picked,setPicked]=useState<string|null>(null);
+  const [score,setScore]=useState(0);
+  const target=words[q%words.length];
+  const options=[target,...[1,3,6].map(n=>words[(q+n)%words.length])].sort((a,b)=>a.zh.localeCompare(b.zh));
+  const choose=(zh:string)=>{if(picked)return;setPicked(zh);if(zh===target.zh)setScore(s=>s+1)};
+  const next=()=>{setQ(n=>(n+1)%words.length);setPicked(null);setTimeout(()=>{if(mode==="listen")speakNow(words[(q+1)%words.length].word)},100)};
+  const switchMode=(m:"read"|"listen")=>{setMode(m);setPicked(null);if(m==="listen")setTimeout(()=>speakNow(target.word),100)};
+  return <section className="quizPage"><div className="quizIntro"><p>VOCABULARY CHALLENGE</p><h2>今日單字測驗</h2><span>用閱讀辨識與聽力辨識，確認你是否真的記住今天的單字。</span><div className="modeSwitch"><button className={mode==="read"?"active":""} onClick={()=>switchMode("read")}>英文選中文</button><button className={mode==="listen"?"active":""} onClick={()=>switchMode("listen")}>聽英文選中文</button></div></div><article className="quizCard card"><div className="quizTop"><span>QUESTION {q+1} / 10</span><strong>答對 {score} 題</strong></div>{mode==="read"?<button className="quizWord" onClick={()=>speakNow(target.word)}>{target.word}<small>{target.kk}　◖))</small></button>:<div className="listenPrompt"><button onClick={()=>speakNow(target.word)}>◖))</button><h3>點擊播放英文單字</h3><p>仔細聽，再選出正確中文意思</p></div>}<div className="quizOptions">{options.map((o,i)=>{const correct=o.zh===target.zh;const cls=picked?(correct?"correct":picked===o.zh?"wrong":""):"";return <button key={o.word} className={cls} onClick={()=>choose(o.zh)}><b>{String.fromCharCode(65+i)}</b><span>{o.zh}</span>{picked&&correct&&<em>✓</em>}</button>})}</div>{picked&&<div className={`feedback ${picked===target.zh?"ok":"no"}`}><div><strong>{picked===target.zh?"答對了！":"再複習一次"}</strong><span>{target.word} = {target.zh}</span></div><button onClick={next}>下一題 →</button></div>}</article></section>
 }
 
 function QuoteCard({quote}:{quote:string[]}){return <article className="quotecard card"><div className="stars"/><p className="eyebrow">“　今日一句</p><button className="bigquote" onClick={()=>{const u=new SpeechSynthesisUtterance(quote[0]);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}}>{quote[0]}</button><div className="glowline"/><p className="translation">{quote[1]}</p><Speaker text={quote[0]}/><small>點擊句子即可播放美式發音</small></article>}

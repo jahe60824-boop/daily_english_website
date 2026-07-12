@@ -277,17 +277,33 @@ export default function Home(){
 
 function speakNow(text:string){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}
 
+function playResultSound(correct:boolean){
+  const AudioCtx=window.AudioContext||(window as typeof window & {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
+  const ctx=new AudioCtx();
+  const tone=(frequency:number,start:number,duration:number,type:OscillatorType="sine",volume=.16)=>{const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(frequency,ctx.currentTime+start);gain.gain.setValueAtTime(volume,ctx.currentTime+start);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+start+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+start);osc.stop(ctx.currentTime+start+duration)};
+  if(correct){tone(880,0,.16,"sine",.18);tone(1320,.12,.34,"sine",.15)}
+  else{tone(190,0,.18,"square",.1);tone(135,.18,.28,"square",.09)}
+  setTimeout(()=>ctx.close(),800);
+}
+
 function Quiz(){
   const [mode,setMode]=useState<"read"|"listen">("read");
-  const [q,setQ]=useState(0);
+  const [queue,setQueue]=useState<Word[]>([]);
+  const [ready,setReady]=useState(false);
   const [picked,setPicked]=useState<string|null>(null);
   const [score,setScore]=useState(0);
-  const target=words[q%words.length];
-  const options=[target,...[1,3,6].map(n=>words[(q+n)%words.length])].sort((a,b)=>a.zh.localeCompare(b.zh));
-  const choose=(zh:string)=>{if(picked)return;setPicked(zh);if(zh===target.zh)setScore(s=>s+1)};
-  const next=()=>{setQ(n=>(n+1)%words.length);setPicked(null);setTimeout(()=>{if(mode==="listen")speakNow(words[(q+1)%words.length].word)},100)};
+  const [completed,setCompleted]=useState(0);
+  const intervals=[3,7,14,30,60,90,180];
+  useEffect(()=>{const raw=localStorage.getItem("english-srs");const records:Record<string,{level:number;nextReview:number}> = raw?JSON.parse(raw):{};const now=Date.now();setQueue(words.filter(w=>!records[w.word]||records[w.word].nextReview<=now));setReady(true)},[]);
+  const target=queue[0];
+  if(!ready)return <section className="quizPage"><article className="quizCard card"><p>正在準備今日測驗…</p></article></section>;
+  if(!target)return <section className="quizPage"><div className="quizIntro"><p>SPACED REPETITION</p><h2>今天的複習完成了</h2><span>答對的單字已排入間隔複習，不會在今天重複出現。</span></div><article className="quizCard card completeCard"><div className="completeIcon">✓</div><h3>本輪單字全部完成</h3><p>系統將依學習階段，在 3、7、14、30、60 天後安排複習。</p><strong>今天答對 {score} 題</strong></article></section>;
+  const targetIndex=words.findIndex(w=>w.word===target.word);
+  const options=[target,...[1,3,6].map(n=>words[(targetIndex+n)%words.length])].sort((a,b)=>a.zh.localeCompare(b.zh));
+  const choose=(zh:string)=>{if(picked)return;setPicked(zh);const correct=zh===target.zh;playResultSound(correct);if(correct){setScore(s=>s+1);const raw=localStorage.getItem("english-srs");const records:Record<string,{level:number;nextReview:number}> = raw?JSON.parse(raw):{};const level=Math.min((records[target.word]?.level??0)+1,intervals.length);const days=intervals[level-1];records[target.word]={level,nextReview:Date.now()+days*86400000};localStorage.setItem("english-srs",JSON.stringify(records))}};
+  const next=()=>{const correct=picked===target.zh;setQueue(current=>correct?current.slice(1):[...current.slice(1),current[0]]);if(correct)setCompleted(c=>c+1);setPicked(null);setTimeout(()=>{const nextWord=correct?queue[1]:queue[1]??queue[0];if(mode==="listen"&&nextWord)speakNow(nextWord.word)},120)};
   const switchMode=(m:"read"|"listen")=>{setMode(m);setPicked(null);if(m==="listen")setTimeout(()=>speakNow(target.word),100)};
-  return <section className="quizPage"><div className="quizIntro"><p>VOCABULARY CHALLENGE</p><h2>今日單字測驗</h2><span>用閱讀辨識與聽力辨識，確認你是否真的記住今天的單字。</span><div className="modeSwitch"><button className={mode==="read"?"active":""} onClick={()=>switchMode("read")}>英文選中文</button><button className={mode==="listen"?"active":""} onClick={()=>switchMode("listen")}>聽英文選中文</button></div></div><article className="quizCard card"><div className="quizTop"><span>QUESTION {q+1} / 10</span><strong>答對 {score} 題</strong></div>{mode==="read"?<button className="quizWord" onClick={()=>speakNow(target.word)}>{target.word}<small>{target.kk}　◖))</small></button>:<div className="listenPrompt"><button onClick={()=>speakNow(target.word)}>◖))</button><h3>點擊播放英文單字</h3><p>仔細聽，再選出正確中文意思</p></div>}<div className="quizOptions">{options.map((o,i)=>{const correct=o.zh===target.zh;const cls=picked?(correct?"correct":picked===o.zh?"wrong":""):"";return <button key={o.word} className={cls} onClick={()=>choose(o.zh)}><b>{String.fromCharCode(65+i)}</b><span>{o.zh}</span>{picked&&correct&&<em>✓</em>}</button>})}</div>{picked&&<div className={`feedback ${picked===target.zh?"ok":"no"}`}><div><strong>{picked===target.zh?"答對了！":"再複習一次"}</strong><span>{target.word} = {target.zh}</span></div><button onClick={next}>下一題 →</button></div>}</article></section>
+  return <section className="quizPage"><div className="quizIntro"><p>SPACED REPETITION</p><h2>今日單字測驗</h2><span>答對後依序在 3、7、14、30、60 天後複習；答錯的單字會留在本輪再次出現。</span><div className="modeSwitch"><button className={mode==="read"?"active":""} onClick={()=>switchMode("read")}>英文選中文</button><button className={mode==="listen"?"active":""} onClick={()=>switchMode("listen")}>聽英文選中文</button></div><div className="srsHint"><b>{queue.length}</b><span>今日待完成</span><i/><b>{completed}</b><span>本輪已完成</span></div></div><article className="quizCard card"><div className="quizTop"><span>REMAINING {queue.length}</span><strong>答對 {score} 題</strong></div>{mode==="read"?<button className="quizWord" onClick={()=>speakNow(target.word)}>{target.word}<small>{target.kk}　◖))</small></button>:<div className="listenPrompt"><button onClick={()=>speakNow(target.word)}>◖))</button><h3>點擊播放英文單字</h3><p>仔細聽，再選出正確中文意思</p></div>}<div className="quizOptions">{options.map((o,i)=>{const correct=o.zh===target.zh;const cls=picked?(correct?"correct":picked===o.zh?"wrong":""):"";return <button key={o.word} className={cls} onClick={()=>choose(o.zh)}><b>{String.fromCharCode(65+i)}</b><span>{o.zh}</span>{picked&&correct&&<em>✓</em>}</button>})}</div>{picked&&<div className={`feedback ${picked===target.zh?"ok":"no"}`}><div><strong>{picked===target.zh?"叮！答對了":"咕咕！答錯了"}</strong><span>{picked===target.zh?"已排入下一階段複習":"這個單字稍後會再出現"}・{target.word} = {target.zh}</span></div><button onClick={next}>下一題 →</button></div>}</article></section>
 }
 
 function QuoteCard({quote}:{quote:string[]}){return <article className="quotecard card"><div className="stars"/><p className="eyebrow">“　今日一句</p><button className="bigquote" onClick={()=>{const u=new SpeechSynthesisUtterance(quote[0]);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}}>{quote[0]}</button><div className="glowline"/><p className="translation">{quote[1]}</p><Speaker text={quote[0]}/><small>點擊句子即可播放美式發音</small></article>}

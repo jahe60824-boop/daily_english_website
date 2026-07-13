@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect, react-hooks/purity */
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -16,6 +17,37 @@ const words: Word[] = [
   {word:"proactive",kk:"/proʊˈæktɪv/",zh:"主動積極的",opposite:"reactive",oppKk:"/riˈæktɪv/",oppZh:"被動因應的",example:"We are looking for a proactive HR partner who anticipates issues.",exampleZh:"我們正在尋找能預先察覺問題、主動積極的人資夥伴。",tag:"招募・特質"},
   {word:"tentative",kk:"/ˈtɛntətɪv/",zh:"暫定的",opposite:"definite",oppKk:"/ˈdɛfənɪt/",oppZh:"確定的",example:"The tentative start date is next Monday.",exampleZh:"暫定到職日是下週一。",tag:"書信・時程"},
 ];
+
+const extraWordSets: Word[][] = [
+  [
+    {word:"coordinate",kk:"/koʊˈɔrdəˌneɪt/",zh:"協調；統籌",opposite:"disorganize",oppKk:"/dɪsˈɔrɡəˌnaɪz/",oppZh:"使混亂",example:"I will coordinate the interview schedule with all hiring managers.",exampleZh:"我會與所有用人主管協調面試時程。",tag:"工作・協作"},
+    {word:"prioritize",kk:"/praɪˈɔrəˌtaɪz/",zh:"排定優先順序",opposite:"neglect",oppKk:"/nɪˈɡlɛkt/",oppZh:"忽視",example:"We should prioritize the roles that affect daily operations.",exampleZh:"我們應優先處理會影響日常營運的職缺。",tag:"管理・執行"},
+    {word:"implement",kk:"/ˈɪmpləˌmɛnt/",zh:"實施；執行",opposite:"abandon",oppKk:"/əˈbændən/",oppZh:"放棄",example:"The team will implement the new onboarding process next month.",exampleZh:"團隊將於下個月實施新的入職流程。",tag:"工作・專案"},
+    {word:"resolve",kk:"/rɪˈzɑlv/",zh:"解決；處理",opposite:"complicate",oppKk:"/ˈkɑmpləˌkeɪt/",oppZh:"使複雜化",example:"Let’s resolve the attendance issue before the payroll deadline.",exampleZh:"讓我們在薪資截止日前解決出勤問題。",tag:"管理・問題"},
+    {word:"negotiate",kk:"/nɪˈɡoʊʃiˌeɪt/",zh:"協商；談判",opposite:"dictate",oppKk:"/ˈdɪkˌteɪt/",oppZh:"強行決定",example:"HR negotiated a start date that worked for both sides.",exampleZh:"人資協商出一個雙方都適合的到職日。",tag:"HR・溝通"},
+    {word:"confidential",kk:"/ˌkɑnfəˈdɛnʃəl/",zh:"機密的；保密的",opposite:"public",oppKk:"/ˈpʌblɪk/",oppZh:"公開的",example:"Employee salary information must remain confidential.",exampleZh:"員工薪資資料必須保密。",tag:"HR・制度"},
+    {word:"sustainable",kk:"/səˈsteɪnəbəl/",zh:"可持續的",opposite:"unsustainable",oppKk:"/ˌʌnsəˈsteɪnəbəl/",oppZh:"不可持續的",example:"We need a sustainable workload for the administrative team.",exampleZh:"我們需要為行政團隊安排可持續的工作量。",tag:"管理・資源"},
+    {word:"accurate",kk:"/ˈækjərət/",zh:"準確的",opposite:"inaccurate",oppKk:"/ɪnˈækjərət/",oppZh:"不準確的",example:"Please make sure the employee records are accurate.",exampleZh:"請確認員工資料正確無誤。",tag:"工作・品質"},
+    {word:"efficient",kk:"/ɪˈfɪʃənt/",zh:"有效率的",opposite:"inefficient",oppKk:"/ˌɪnɪˈfɪʃənt/",oppZh:"沒有效率的",example:"The new form makes the approval process more efficient.",exampleZh:"新表單讓簽核流程更有效率。",tag:"工作・流程"},
+    {word:"accountable",kk:"/əˈkaʊntəbəl/",zh:"負有責任的",opposite:"irresponsible",oppKk:"/ˌɪrɪˈspɑnsəbəl/",oppZh:"不負責任的",example:"Each manager is accountable for completing the evaluation.",exampleZh:"每位主管都有責任完成評估。",tag:"管理・責任"},
+  ],
+  [
+    {word:"assess",kk:"/əˈsɛs/",zh:"評估",opposite:"ignore",oppKk:"/ɪɡˈnɔr/",oppZh:"忽略",example:"We assess candidates against the same core criteria.",exampleZh:"我們依照相同的核心標準評估候選人。",tag:"HR・評估"},
+    {word:"delegate",kk:"/ˈdɛləˌɡeɪt/",zh:"授權；分派",opposite:"micromanage",oppKk:"/ˈmaɪkroʊˌmænɪdʒ/",oppZh:"微觀管理",example:"Good leaders delegate tasks with clear expectations.",exampleZh:"好的主管會在期待清楚的情況下分派任務。",tag:"管理・領導"},
+    {word:"facilitate",kk:"/fəˈsɪləˌteɪt/",zh:"促進；協助進行",opposite:"hinder",oppKk:"/ˈhɪndər/",oppZh:"阻礙",example:"Toni will facilitate the handover meeting on Thursday.",exampleZh:"Toni 將協助主持週四的交接會議。",tag:"工作・會議"},
+    {word:"anticipate",kk:"/ænˈtɪsəˌpeɪt/",zh:"預期；預先察覺",opposite:"overlook",oppKk:"/ˌoʊvərˈlʊk/",oppZh:"忽略",example:"We should anticipate staffing risks before the busy season.",exampleZh:"我們應在旺季前預先察覺人力風險。",tag:"HR・規劃"},
+    {word:"streamline",kk:"/ˈstrimˌlaɪn/",zh:"精簡；使有效率",opposite:"complicate",oppKk:"/ˈkɑmpləˌkeɪt/",oppZh:"使複雜化",example:"The updated workflow will streamline leave applications.",exampleZh:"更新後的流程將精簡請假申請。",tag:"工作・流程"},
+    {word:"transparent",kk:"/trænsˈpɛrənt/",zh:"透明的；公開清楚的",opposite:"opaque",oppKk:"/oʊˈpeɪk/",oppZh:"不透明的",example:"A transparent promotion process builds employee trust.",exampleZh:"透明的升遷流程能建立員工信任。",tag:"HR・制度"},
+    {word:"consistent",kk:"/kənˈsɪstənt/",zh:"一致的；持續穩定的",opposite:"inconsistent",oppKk:"/ˌɪnkənˈsɪstənt/",oppZh:"不一致的",example:"Managers should apply the policy in a consistent way.",exampleZh:"主管應以一致的方式適用政策。",tag:"管理・標準"},
+    {word:"feasible",kk:"/ˈfizəbəl/",zh:"可行的",opposite:"impractical",oppKk:"/ɪmˈpræktɪkəl/",oppZh:"不切實際的",example:"We need to confirm whether the proposed timeline is feasible.",exampleZh:"我們需要確認提議的時程是否可行。",tag:"工作・規劃"},
+    {word:"adapt",kk:"/əˈdæpt/",zh:"適應；調整",opposite:"resist",oppKk:"/rɪˈzɪst/",oppZh:"抗拒",example:"The team adapted quickly to the new hybrid schedule.",exampleZh:"團隊很快適應了新的混合辦公安排。",tag:"工作・變動"},
+    {word:"reinforce",kk:"/ˌriɪnˈfɔrs/",zh:"強化；加強",opposite:"weaken",oppKk:"/ˈwikən/",oppZh:"削弱",example:"Regular feedback reinforces the behaviors we expect.",exampleZh:"定期回饋能強化我們所期待的行為。",tag:"管理・回饋"},
+  ],
+];
+
+const wordSets = [words, ...extraWordSets];
+const localDateKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const dailySetIndex = () => Math.floor(new Date(`${localDateKey()}T00:00:00`).getTime()/86400000) % wordSets.length;
 
 const rootSource = `act|做、行動|proactive|reactive
 agri|田地|agriculture|industry
@@ -230,7 +262,7 @@ const dailyRoots = [
 
 function Speaker({text,label="播放美式發音"}:{text:string,label?:string}){
   const [playing,setPlaying]=useState(false);
-  const speak=(e:React.MouseEvent)=>{e.stopPropagation();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;u.onstart=()=>setPlaying(true);u.onend=()=>setPlaying(false);u.onerror=()=>setPlaying(false);speechSynthesis.speak(u)};
+  const speak=(e:React.MouseEvent)=>{e.preventDefault();e.stopPropagation();speakNow(text,()=>setPlaying(true),()=>setPlaying(false))};
   return <button className={`speaker ${playing?"playing":""}`} onClick={speak} aria-label={`${label}：${text}`}><span>◖))</span></button>
 }
 
@@ -239,9 +271,11 @@ export default function Home(){
   const [index,setIndex]=useState(0);
   const [learned,setLearned]=useState<number[]>([]);
   const [query,setQuery]=useState("");
-  useEffect(()=>{const saved=localStorage.getItem("english-learned");if(saved)setLearned(JSON.parse(saved))},[]);
-  const mark=()=>{const next=learned.includes(index)?learned.filter(x=>x!==index):[...learned,index];setLearned(next);localStorage.setItem("english-learned",JSON.stringify(next))};
-  const w=words[index];
+  const todayWords=wordSets[dailySetIndex()];
+  const learnedKey=`english-learned-${localDateKey()}`;
+  useEffect(()=>{const saved=localStorage.getItem(learnedKey);setLearned(saved?JSON.parse(saved):[]);setIndex(0)},[learnedKey]);
+  const mark=()=>{const next=learned.includes(index)?learned.filter(x=>x!==index):[...learned,index];setLearned(next);localStorage.setItem(learnedKey,JSON.stringify(next))};
+  const w=todayWords[index];
   const quote=quotes[new Date().getDate()%quotes.length];
   const dailyRoot=dailyRoots[new Date().getDate()%dailyRoots.length];
   const filtered=useMemo(()=>roots.filter(r=>`${r.root}${r.meaning}${r.word}${r.opposite}`.toLowerCase().includes(query.toLowerCase())),[query]);
@@ -257,12 +291,12 @@ export default function Home(){
       <div className="leftcol">
         <article className="progress card"><div><span>今日進度</span><strong>{learned.length}<small>/ 10</small></strong></div><div className="bar"><i style={{width:`${learned.length*10}%`}}/></div><em>完成 {learned.length*10}%</em></article>
         <article className="wordcard card">
-          <div className="wordtop"><span className="orb">{w.word[0].toUpperCase()}</span><div className="wordtitle"><small>{w.tag}</small><div><button className="speaktext" onClick={()=>speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(w.word),{lang:"en-US"}))}>{w.word}</button><Speaker text={w.word}/></div><p>{w.kk}</p></div><span className="counter">{index+1} / 10</span></div>
+          <div className="wordtop"><span className="orb">{w.word[0].toUpperCase()}</span><div className="wordtitle"><small>{w.tag}</small><div><button className="speaktext" onClick={()=>speakNow(w.word)}>{w.word}</button><Speaker text={w.word}/></div><p>{w.kk}</p></div><span className="counter">{index+1} / 10</span></div>
           <div className="info"><label>中文意思</label><p>{w.zh}</p></div>
-          <div className="info purple"><label>反義詞</label><p><button className="speaktext small" onClick={()=>{const u=new SpeechSynthesisUtterance(w.opposite);u.lang="en-US";speechSynthesis.speak(u)}}>{w.opposite}</button> <small>{w.oppKk}・{w.oppZh}</small></p><Speaker text={w.opposite}/></div>
-          <div className="info example"><label>商業例句</label><div><button className="sentence" onClick={()=>{const u=new SpeechSynthesisUtterance(w.example);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}}>{w.example}</button><small>{w.exampleZh}</small></div><Speaker text={w.example}/></div>
+          <div className="info purple"><label>反義詞</label><p><button className="speaktext small" onClick={()=>speakNow(w.opposite)}>{w.opposite}</button> <small>{w.oppKk}・{w.oppZh}</small></p><Speaker text={w.opposite}/></div>
+          <div className="info example"><label>商業例句</label><div><button className="sentence" onClick={()=>speakNow(w.example)}>{w.example}</button><small>{w.exampleZh}</small></div><Speaker text={w.example}/></div>
           <div className="wordactions"><button onClick={()=>setIndex((index+9)%10)}>← 上一個</button><button className={`learn ${learned.includes(index)?"done":""}`} onClick={mark}>{learned.includes(index)?"✓ 已學會":"標記為已學會"}</button><button onClick={()=>setIndex((index+1)%10)}>下一個 →</button></div>
-          <div className="dots">{words.map((_,i)=><button key={i} onClick={()=>setIndex(i)} className={`${i===index?"current":""} ${learned.includes(i)?"done":""}`} aria-label={`第 ${i+1} 個單字`}/>)}</div>
+          <div className="dots">{todayWords.map((_,i)=><button key={i} onClick={()=>setIndex(i)} className={`${i===index?"current":""} ${learned.includes(i)?"done":""}`} aria-label={`第 ${i+1} 個單字`}/>)}</div>
         </article>
       </div>
       <QuoteCard quote={quote}/>
@@ -271,11 +305,28 @@ export default function Home(){
     {tab==="roots"&&<section className="rootswrap"><div className="sectionhead"><div><p>WORD ROOT LAB</p><h2>用字根建立單字網絡</h2><span>每天深入 1 個常用字根，再探索完整字根庫。</span></div><div className="rootcount"><strong>{roots.length}</strong><small>個常用字根</small></div></div>
       <article className="dailyroot"><div className="dailyrootHead"><div><small>DAILY ROOT・今日字根</small><h2>{dailyRoot.root}</h2><p>{dailyRoot.meaning}</p></div><span>5 WORDS</span></div><div className="dailywords">{dailyRoot.items.map((item,i)=><div className="dailyword" key={item[0]}><div className="rank">0{i+1}</div><div className="term"><button onClick={()=>speakNow(item[0])}>{item[0]} <b>◖))</b></button><span>{item[1]}</span></div><div className="versus"><small>常見反義詞</small><button onClick={()=>speakNow(item[2])}>{item[2]} <b>◖))</b></button><span>{item[3]}</span></div><div className="rootexample"><button onClick={()=>speakNow(item[4])}>{item[4]} <b>◖))</b></button><span>{item[5]}</span></div></div>)}</div></article>
       <div className="libraryTitle"><div><small>COMPLETE LIBRARY</small><h3>完整字根庫</h3></div><p>延伸字、中文、反義詞與例句</p></div><div className="search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋字根、意思、單字或反義詞…"/><em>{filtered.length} 組結果</em></div><div className="rootgrid">{filtered.map(r=><article className="rootcard" key={r.id}><div className="rootno">{String(r.id).padStart(3,"0")}</div><h3>{r.root}</h3><p>{r.meaning}</p><div><span>延伸單字</span><button onClick={()=>speakNow(r.word)}>{r.word} <b>◖))</b></button></div><p className="wordZh"><b>中文：</b>{r.meaning}的相關用語</p><div className="opp"><span>常見反義詞</span><button onClick={()=>speakNow(r.opposite)}>{r.opposite} <b>◖))</b></button></div><p className="wordZh"><b>中文：</b>與「{r.meaning}」相反或對比的概念</p><div className="libraryExample"><span>例句</span><button onClick={()=>speakNow(`The key contrast is between ${r.word} and ${r.opposite}.`)}>The key contrast is between {r.word} and {r.opposite}. <b>◖))</b></button><small>關鍵差異在於 {r.word} 與 {r.opposite} 之間的對比。</small></div></article>)}</div></section>}
-    {tab==="quiz"&&<Quiz/>}
+    {tab==="quiz"&&<Quiz words={todayWords}/>}
   </main>
 }
 
-function speakNow(text:string){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}
+let activeUtterance: SpeechSynthesisUtterance | null = null;
+function speakNow(text:string,onStart?:()=>void,onFinish?:()=>void){
+  if(typeof window==="undefined"||!("speechSynthesis" in window))return;
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  synth.resume();
+  const u=new SpeechSynthesisUtterance(text);
+  activeUtterance=u;
+  u.lang="en-US";
+  u.rate=.82;
+  const voices=synth.getVoices();
+  u.voice=voices.find(v=>v.lang==="en-US"&&/Samantha|Google|Microsoft|English/i.test(v.name))||voices.find(v=>v.lang.startsWith("en-US"))||voices.find(v=>v.lang.startsWith("en"))||null;
+  u.onstart=()=>onStart?.();
+  const finish=()=>{onFinish?.();if(activeUtterance===u)activeUtterance=null};
+  u.onend=finish;
+  u.onerror=finish;
+  synth.speak(u);
+}
 
 function playResultSound(correct:boolean){
   const AudioCtx=window.AudioContext||(window as typeof window & {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
@@ -286,7 +337,7 @@ function playResultSound(correct:boolean){
   setTimeout(()=>ctx.close(),800);
 }
 
-function Quiz(){
+function Quiz({words}:{words:Word[]}){
   const [mode,setMode]=useState<"read"|"listen">("read");
   const [queue,setQueue]=useState<Word[]>([]);
   const [ready,setReady]=useState(false);
@@ -306,4 +357,4 @@ function Quiz(){
   return <section className="quizPage"><div className="quizIntro"><p>SPACED REPETITION</p><h2>今日單字測驗</h2><span>答對後依序在 3、7、14、30、60 天後複習；答錯的單字會留在本輪再次出現。</span><div className="modeSwitch"><button className={mode==="read"?"active":""} onClick={()=>switchMode("read")}>英文選中文</button><button className={mode==="listen"?"active":""} onClick={()=>switchMode("listen")}>聽英文選中文</button></div><div className="srsHint"><b>{queue.length}</b><span>今日待完成</span><i/><b>{completed}</b><span>本輪已完成</span></div></div><article className="quizCard card"><div className="quizTop"><span>REMAINING {queue.length}</span><strong>答對 {score} 題</strong></div>{mode==="read"?<button className="quizWord" onClick={()=>speakNow(target.word)}>{target.word}<small>{target.kk}　◖))</small></button>:<div className="listenPrompt"><button onClick={()=>speakNow(target.word)}>◖))</button><h3>點擊播放英文單字</h3><p>仔細聽，再選出正確中文意思</p></div>}<div className="quizOptions">{options.map((o,i)=>{const correct=o.zh===target.zh;const cls=picked?(correct?"correct":picked===o.zh?"wrong":""):"";return <button key={o.word} className={cls} onClick={()=>choose(o.zh)}><b>{String.fromCharCode(65+i)}</b><span>{o.zh}</span>{picked&&correct&&<em>✓</em>}</button>})}</div>{picked&&<div className={`feedback ${picked===target.zh?"ok":"no"}`}><div><strong>{picked===target.zh?"叮！答對了":"咕咕！答錯了"}</strong><span>{picked===target.zh?"已排入下一階段複習":"這個單字稍後會再出現"}・{target.word} = {target.zh}</span></div><button onClick={next}>下一題 →</button></div>}</article></section>
 }
 
-function QuoteCard({quote}:{quote:string[]}){return <article className="quotecard card"><div className="stars"/><p className="eyebrow">“　今日一句</p><button className="bigquote" onClick={()=>{const u=new SpeechSynthesisUtterance(quote[0]);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}}>{quote[0]}</button><div className="glowline"/><p className="translation">{quote[1]}</p><Speaker text={quote[0]}/><small>點擊句子即可播放美式發音</small></article>}
+function QuoteCard({quote}:{quote:string[]}){return <article className="quotecard card"><div className="stars"/><p className="eyebrow">“　今日一句</p><button className="bigquote" onClick={()=>speakNow(quote[0])}>{quote[0]}</button><div className="glowline"/><p className="translation">{quote[1]}</p><Speaker text={quote[0]}/><small>點擊句子即可播放美式發音</small></article>}

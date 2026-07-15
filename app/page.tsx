@@ -3,51 +3,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Word = { word:string; kk:string; zh:string; opposite:string; oppKk:string; oppZh:string; example:string; exampleZh:string; tag:string };
-
-const words: Word[] = [
-  {word:"align",kk:"/əˈlaɪn/",zh:"使一致；使對齊",opposite:"misalign",oppKk:"/ˌmɪsəˈlaɪn/",oppZh:"使不一致",example:"Let’s align our hiring plan with the company’s growth goals.",exampleZh:"讓我們使招募計畫與公司的成長目標保持一致。",tag:"HR・策略"},
-  {word:"retain",kk:"/rɪˈteɪn/",zh:"留任；保留",opposite:"lose",oppKk:"/luz/",oppZh:"失去",example:"A clear career path helps us retain high-performing employees.",exampleZh:"清楚的職涯路徑有助於留住高績效員工。",tag:"HR・人才"},
-  {word:"approve",kk:"/əˈpruv/",zh:"核准；同意",opposite:"reject",oppKk:"/rɪˈdʒɛkt/",oppZh:"拒絕",example:"Please approve the revised headcount request by Friday.",exampleZh:"請在星期五前核准修訂後的人力需求。",tag:"書信・簽核"},
-  {word:"clarify",kk:"/ˈklærəˌfaɪ/",zh:"釐清；說明",opposite:"confuse",oppKk:"/kənˈfjuz/",oppZh:"使困惑",example:"Could you clarify which role should be prioritized first?",exampleZh:"可以請你說明應優先處理哪一個職缺嗎？",tag:"書信・溝通"},
-  {word:"allocate",kk:"/ˈæləˌkeɪt/",zh:"分配；配置",opposite:"withhold",oppKk:"/wɪðˈhold/",oppZh:"保留不給",example:"We need to allocate more budget to employer branding.",exampleZh:"我們需要分配更多預算給雇主品牌。",tag:"商業・預算"},
-  {word:"comply",kk:"/kəmˈplaɪ/",zh:"遵守；符合",opposite:"violate",oppKk:"/ˈvaɪəˌleɪt/",oppZh:"違反",example:"All managers must comply with the updated interview policy.",exampleZh:"所有主管都必須遵守更新後的面試政策。",tag:"HR・制度"},
-  {word:"constructive",kk:"/kənˈstrʌktɪv/",zh:"有建設性的",opposite:"destructive",oppKk:"/dɪˈstrʌktɪv/",oppZh:"破壞性的",example:"Please give specific and constructive feedback after the interview.",exampleZh:"請在面試後提供具體且有建設性的回饋。",tag:"管理・回饋"},
-  {word:"eligible",kk:"/ˈɛlɪdʒəbəl/",zh:"符合資格的",opposite:"ineligible",oppKk:"/ɪnˈɛlɪdʒəbəl/",oppZh:"不符合資格的",example:"Employees are eligible for the benefit after probation.",exampleZh:"員工通過試用期後即可享有此項福利。",tag:"HR・福利"},
-  {word:"proactive",kk:"/proʊˈæktɪv/",zh:"主動積極的",opposite:"reactive",oppKk:"/riˈæktɪv/",oppZh:"被動因應的",example:"We are looking for a proactive HR partner who anticipates issues.",exampleZh:"我們正在尋找能預先察覺問題、主動積極的人資夥伴。",tag:"招募・特質"},
-  {word:"tentative",kk:"/ˈtɛntətɪv/",zh:"暫定的",opposite:"definite",oppKk:"/ˈdɛfənɪt/",oppZh:"確定的",example:"The tentative start date is next Monday.",exampleZh:"暫定到職日是下週一。",tag:"書信・時程"},
-];
-
-const extraWordSets: Word[][] = [
-  [
-    {word:"coordinate",kk:"/koʊˈɔrdəˌneɪt/",zh:"協調；統籌",opposite:"disorganize",oppKk:"/dɪsˈɔrɡəˌnaɪz/",oppZh:"使混亂",example:"I will coordinate the interview schedule with all hiring managers.",exampleZh:"我會與所有用人主管協調面試時程。",tag:"工作・協作"},
-    {word:"prioritize",kk:"/praɪˈɔrəˌtaɪz/",zh:"排定優先順序",opposite:"neglect",oppKk:"/nɪˈɡlɛkt/",oppZh:"忽視",example:"We should prioritize the roles that affect daily operations.",exampleZh:"我們應優先處理會影響日常營運的職缺。",tag:"管理・執行"},
-    {word:"implement",kk:"/ˈɪmpləˌmɛnt/",zh:"實施；執行",opposite:"abandon",oppKk:"/əˈbændən/",oppZh:"放棄",example:"The team will implement the new onboarding process next month.",exampleZh:"團隊將於下個月實施新的入職流程。",tag:"工作・專案"},
-    {word:"resolve",kk:"/rɪˈzɑlv/",zh:"解決；處理",opposite:"complicate",oppKk:"/ˈkɑmpləˌkeɪt/",oppZh:"使複雜化",example:"Let’s resolve the attendance issue before the payroll deadline.",exampleZh:"讓我們在薪資截止日前解決出勤問題。",tag:"管理・問題"},
-    {word:"negotiate",kk:"/nɪˈɡoʊʃiˌeɪt/",zh:"協商；談判",opposite:"dictate",oppKk:"/ˈdɪkˌteɪt/",oppZh:"強行決定",example:"HR negotiated a start date that worked for both sides.",exampleZh:"人資協商出一個雙方都適合的到職日。",tag:"HR・溝通"},
-    {word:"confidential",kk:"/ˌkɑnfəˈdɛnʃəl/",zh:"機密的；保密的",opposite:"public",oppKk:"/ˈpʌblɪk/",oppZh:"公開的",example:"Employee salary information must remain confidential.",exampleZh:"員工薪資資料必須保密。",tag:"HR・制度"},
-    {word:"sustainable",kk:"/səˈsteɪnəbəl/",zh:"可持續的",opposite:"unsustainable",oppKk:"/ˌʌnsəˈsteɪnəbəl/",oppZh:"不可持續的",example:"We need a sustainable workload for the administrative team.",exampleZh:"我們需要為行政團隊安排可持續的工作量。",tag:"管理・資源"},
-    {word:"accurate",kk:"/ˈækjərət/",zh:"準確的",opposite:"inaccurate",oppKk:"/ɪnˈækjərət/",oppZh:"不準確的",example:"Please make sure the employee records are accurate.",exampleZh:"請確認員工資料正確無誤。",tag:"工作・品質"},
-    {word:"efficient",kk:"/ɪˈfɪʃənt/",zh:"有效率的",opposite:"inefficient",oppKk:"/ˌɪnɪˈfɪʃənt/",oppZh:"沒有效率的",example:"The new form makes the approval process more efficient.",exampleZh:"新表單讓簽核流程更有效率。",tag:"工作・流程"},
-    {word:"accountable",kk:"/əˈkaʊntəbəl/",zh:"負有責任的",opposite:"irresponsible",oppKk:"/ˌɪrɪˈspɑnsəbəl/",oppZh:"不負責任的",example:"Each manager is accountable for completing the evaluation.",exampleZh:"每位主管都有責任完成評估。",tag:"管理・責任"},
-  ],
-  [
-    {word:"assess",kk:"/əˈsɛs/",zh:"評估",opposite:"ignore",oppKk:"/ɪɡˈnɔr/",oppZh:"忽略",example:"We assess candidates against the same core criteria.",exampleZh:"我們依照相同的核心標準評估候選人。",tag:"HR・評估"},
-    {word:"delegate",kk:"/ˈdɛləˌɡeɪt/",zh:"授權；分派",opposite:"micromanage",oppKk:"/ˈmaɪkroʊˌmænɪdʒ/",oppZh:"微觀管理",example:"Good leaders delegate tasks with clear expectations.",exampleZh:"好的主管會在期待清楚的情況下分派任務。",tag:"管理・領導"},
-    {word:"facilitate",kk:"/fəˈsɪləˌteɪt/",zh:"促進；協助進行",opposite:"hinder",oppKk:"/ˈhɪndər/",oppZh:"阻礙",example:"Toni will facilitate the handover meeting on Thursday.",exampleZh:"Toni 將協助主持週四的交接會議。",tag:"工作・會議"},
-    {word:"anticipate",kk:"/ænˈtɪsəˌpeɪt/",zh:"預期；預先察覺",opposite:"overlook",oppKk:"/ˌoʊvərˈlʊk/",oppZh:"忽略",example:"We should anticipate staffing risks before the busy season.",exampleZh:"我們應在旺季前預先察覺人力風險。",tag:"HR・規劃"},
-    {word:"streamline",kk:"/ˈstrimˌlaɪn/",zh:"精簡；使有效率",opposite:"complicate",oppKk:"/ˈkɑmpləˌkeɪt/",oppZh:"使複雜化",example:"The updated workflow will streamline leave applications.",exampleZh:"更新後的流程將精簡請假申請。",tag:"工作・流程"},
-    {word:"transparent",kk:"/trænsˈpɛrənt/",zh:"透明的；公開清楚的",opposite:"opaque",oppKk:"/oʊˈpeɪk/",oppZh:"不透明的",example:"A transparent promotion process builds employee trust.",exampleZh:"透明的升遷流程能建立員工信任。",tag:"HR・制度"},
-    {word:"consistent",kk:"/kənˈsɪstənt/",zh:"一致的；持續穩定的",opposite:"inconsistent",oppKk:"/ˌɪnkənˈsɪstənt/",oppZh:"不一致的",example:"Managers should apply the policy in a consistent way.",exampleZh:"主管應以一致的方式適用政策。",tag:"管理・標準"},
-    {word:"feasible",kk:"/ˈfizəbəl/",zh:"可行的",opposite:"impractical",oppKk:"/ɪmˈpræktɪkəl/",oppZh:"不切實際的",example:"We need to confirm whether the proposed timeline is feasible.",exampleZh:"我們需要確認提議的時程是否可行。",tag:"工作・規劃"},
-    {word:"adapt",kk:"/əˈdæpt/",zh:"適應；調整",opposite:"resist",oppKk:"/rɪˈzɪst/",oppZh:"抗拒",example:"The team adapted quickly to the new hybrid schedule.",exampleZh:"團隊很快適應了新的混合辦公安排。",tag:"工作・變動"},
-    {word:"reinforce",kk:"/ˌriɪnˈfɔrs/",zh:"強化；加強",opposite:"weaken",oppKk:"/ˈwikən/",oppZh:"削弱",example:"Regular feedback reinforces the behaviors we expect.",exampleZh:"定期回饋能強化我們所期待的行為。",tag:"管理・回饋"},
-  ],
-];
-
-const wordSets = [words, ...extraWordSets];
-const localDateKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const dailySetIndex = () => Math.floor(new Date(`${localDateKey()}T00:00:00`).getTime()/86400000) % wordSets.length;
+type CefrLevel = "A1"|"A2"|"B1"|"B2"|"C1"|"C2";
+type Word = { word:string; kk:string; zh:string; opposite:string; oppKk:string; oppZh:string; example:string; exampleZh:string; tag:string; sourceUrl:string };
+const cefrLevels:CefrLevel[]=["A1","A2","B1","B2","C1","C2"];
+const taipeiDateKey = (now=new Date()) => {
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+  const value=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+};
+const dateNumber=(dateKey:string)=>{const [year,month,day]=dateKey.split("-").map(Number);return Math.floor(Date.UTC(year,month-1,day)/86400000)};
 
 const rootSource = `act|做、行動|proactive|reactive
 agri|田地|agriculture|industry
@@ -271,13 +235,22 @@ export default function Home(){
   const [index,setIndex]=useState(0);
   const [learned,setLearned]=useState<number[]>([]);
   const [query,setQuery]=useState("");
-  const todayWords=wordSets[dailySetIndex()];
-  const learnedKey=`english-learned-${localDateKey()}`;
+  const initialDate=taipeiDateKey();
+  const [dailyDate,setDailyDate]=useState(initialDate);
+  const [level,setLevel]=useState<CefrLevel>("B1");
+  const [todayWords,setTodayWords]=useState<Word[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [loadError,setLoadError]=useState("");
+  const [reloadKey,setReloadKey]=useState(0);
+  const learnedKey=`english-learned-${dailyDate}-${level}`;
+  useEffect(()=>{const saved=localStorage.getItem("english-cefr-level") as CefrLevel|null;if(saved&&cefrLevels.includes(saved))setLevel(saved)},[]);
+  useEffect(()=>{let active=true;setLoading(true);setLoadError("");setTodayWords([]);fetch(`/api/daily-words?level=${level}`,{cache:"no-store"}).then(async response=>{const data=await response.json() as {date?:string;words?:Word[];error?:string};if(!response.ok)throw new Error(data.error||"daily words unavailable");return data}).then(data=>{if(active&&data.words?.length===10){setDailyDate(data.date||initialDate);setTodayWords(data.words);setIndex(0)}}).catch(error=>{if(active)setLoadError(error instanceof Error?error.message:"暫時無法取得今日單字")}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[level,initialDate,reloadKey]);
   useEffect(()=>{const saved=localStorage.getItem(learnedKey);setLearned(saved?JSON.parse(saved):[]);setIndex(0)},[learnedKey]);
   const mark=()=>{const next=learned.includes(index)?learned.filter(x=>x!==index):[...learned,index];setLearned(next);localStorage.setItem(learnedKey,JSON.stringify(next))};
   const w=todayWords[index];
-  const quote=quotes[new Date().getDate()%quotes.length];
-  const dailyRoot=dailyRoots[new Date().getDate()%dailyRoots.length];
+  const changeLevel=(next:CefrLevel)=>{setLevel(next);localStorage.setItem("english-cefr-level",next)};
+  const quote=quotes[dateNumber(dailyDate)%quotes.length];
+  const dailyRoot=dailyRoots[dateNumber(dailyDate)%dailyRoots.length];
   const filtered=useMemo(()=>roots.filter(r=>`${r.root}${r.meaning}${r.word}${r.opposite}`.toLowerCase().includes(query.toLowerCase())),[query]);
   return <main>
     <header><div className="brand"><span className="logo">A</span><div><h1>每日英文<span>力</span></h1><p>Daily English Power</p></div></div><div className="streak"><span>◆</span><div>連續學習<strong>7</strong>天</div></div></header>
@@ -287,25 +260,28 @@ export default function Home(){
       <button className={tab==="quiz"?"active":""} onClick={()=>setTab("quiz")}><i>◇</i> 單字測驗</button>
     </nav>
 
-    {tab==="today"&&<section className="dashboard">
+    {tab!=="roots"&&<section className="levelPicker" aria-label="CEFR 單字分級"><div><small>CEFR LEVEL</small><strong>選擇今日單字難度</strong></div><div className="levelButtons">{cefrLevels.map(item=><button key={item} className={level===item?"active":""} onClick={()=>changeLevel(item)} aria-pressed={level===item}>{item}</button>)}</div><span>目前：{level}</span></section>}
+
+    {tab==="today"&&(loading||!w?<section className="wordLoading card"><div className="loadingOrb">A</div><h2>{loadError?"今日單字載入失敗":`正在取得 ${level} 今日 10 字`}</h2><p>{loadError||"正從 CEFR-J 與線上字典整理單字、發音、反義詞及例句。首次載入可能需要幾秒鐘。"}</p>{loadError&&<button onClick={()=>setReloadKey(value=>value+1)}>重新載入</button>}</section>:<section className="dashboard">
       <div className="leftcol">
         <article className="progress card"><div><span>今日進度</span><strong>{learned.length}<small>/ 10</small></strong></div><div className="bar"><i style={{width:`${learned.length*10}%`}}/></div><em>完成 {learned.length*10}%</em></article>
         <article className="wordcard card">
           <div className="wordtop"><span className="orb">{w.word[0].toUpperCase()}</span><div className="wordtitle"><small>{w.tag}</small><div><button className="speaktext" onClick={()=>speakNow(w.word)}>{w.word}</button><Speaker text={w.word}/></div><p>{w.kk}</p></div><span className="counter">{index+1} / 10</span></div>
           <div className="info"><label>中文意思</label><p>{w.zh}</p></div>
-          <div className="info purple"><label>反義詞</label><p><button className="speaktext small" onClick={()=>speakNow(w.opposite)}>{w.opposite}</button> <small>{w.oppKk}・{w.oppZh}</small></p><Speaker text={w.opposite}/></div>
+          <div className="info purple"><label>反義詞</label><p><button className="speaktext small" onClick={()=>speakNow(w.opposite)}>{w.opposite}</button> <small>{w.oppKk&&`${w.oppKk}・`}{w.oppZh}</small></p><Speaker text={w.opposite}/></div>
           <div className="info example"><label>商業例句</label><div><button className="sentence" onClick={()=>speakNow(w.example)}>{w.example}</button><small>{w.exampleZh}</small></div><Speaker text={w.example}/></div>
           <div className="wordactions"><button onClick={()=>setIndex((index+9)%10)}>← 上一個</button><button className={`learn ${learned.includes(index)?"done":""}`} onClick={mark}>{learned.includes(index)?"✓ 已學會":"標記為已學會"}</button><button onClick={()=>setIndex((index+1)%10)}>下一個 →</button></div>
           <div className="dots">{todayWords.map((_,i)=><button key={i} onClick={()=>setIndex(i)} className={`${i===index?"current":""} ${learned.includes(i)?"done":""}`} aria-label={`第 ${i+1} 個單字`}/>)}</div>
+          <p className="wordSource">CEFR 分級：<a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noreferrer">CEFR-J</a>・字典：<a href="https://freedictionaryapi.com/" target="_blank" rel="noreferrer">FreeDictionaryAPI</a>・<a href={w.sourceUrl} target="_blank" rel="noreferrer">原始 Wiktionary 詞條</a></p>
         </article>
       </div>
       <QuoteCard quote={quote}/>
-    </section>}
+    </section>)}
 
     {tab==="roots"&&<section className="rootswrap"><div className="sectionhead"><div><p>WORD ROOT LAB</p><h2>用字根建立單字網絡</h2><span>每天深入 1 個常用字根，再探索完整字根庫。</span></div><div className="rootcount"><strong>{roots.length}</strong><small>個常用字根</small></div></div>
       <article className="dailyroot"><div className="dailyrootHead"><div><small>DAILY ROOT・今日字根</small><h2>{dailyRoot.root}</h2><p>{dailyRoot.meaning}</p></div><span>5 WORDS</span></div><div className="dailywords">{dailyRoot.items.map((item,i)=><div className="dailyword" key={item[0]}><div className="rank">0{i+1}</div><div className="term"><button onClick={()=>speakNow(item[0])}>{item[0]} <b>◖))</b></button><span>{item[1]}</span></div><div className="versus"><small>常見反義詞</small><button onClick={()=>speakNow(item[2])}>{item[2]} <b>◖))</b></button><span>{item[3]}</span></div><div className="rootexample"><button onClick={()=>speakNow(item[4])}>{item[4]} <b>◖))</b></button><span>{item[5]}</span></div></div>)}</div></article>
       <div className="libraryTitle"><div><small>COMPLETE LIBRARY</small><h3>完整字根庫</h3></div><p>延伸字、中文、反義詞與例句</p></div><div className="search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋字根、意思、單字或反義詞…"/><em>{filtered.length} 組結果</em></div><div className="rootgrid">{filtered.map(r=><article className="rootcard" key={r.id}><div className="rootno">{String(r.id).padStart(3,"0")}</div><h3>{r.root}</h3><p>{r.meaning}</p><div><span>延伸單字</span><button onClick={()=>speakNow(r.word)}>{r.word} <b>◖))</b></button></div><p className="wordZh"><b>中文：</b>{r.meaning}的相關用語</p><div className="opp"><span>常見反義詞</span><button onClick={()=>speakNow(r.opposite)}>{r.opposite} <b>◖))</b></button></div><p className="wordZh"><b>中文：</b>與「{r.meaning}」相反或對比的概念</p><div className="libraryExample"><span>例句</span><button onClick={()=>speakNow(`The key contrast is between ${r.word} and ${r.opposite}.`)}>The key contrast is between {r.word} and {r.opposite}. <b>◖))</b></button><small>關鍵差異在於 {r.word} 與 {r.opposite} 之間的對比。</small></div></article>)}</div></section>}
-    {tab==="quiz"&&<Quiz words={todayWords}/>}
+    {tab==="quiz"&&(todayWords.length===10?<Quiz words={todayWords}/>:<section className="wordLoading card"><h2>{loading?`正在準備 ${level} 測驗`:"目前無法開始測驗"}</h2><p>{loadError||"今日單字載入後即可開始。"}</p></section>)}
   </main>
 }
 
@@ -345,7 +321,7 @@ function Quiz({words}:{words:Word[]}){
   const [score,setScore]=useState(0);
   const [completed,setCompleted]=useState(0);
   const intervals=[3,7,14,30,60,90,180];
-  useEffect(()=>{const raw=localStorage.getItem("english-srs");const records:Record<string,{level:number;nextReview:number}> = raw?JSON.parse(raw):{};const now=Date.now();setQueue(words.filter(w=>!records[w.word]||records[w.word].nextReview<=now));setReady(true)},[]);
+  useEffect(()=>{const raw=localStorage.getItem("english-srs");const records:Record<string,{level:number;nextReview:number}> = raw?JSON.parse(raw):{};const now=Date.now();setQueue(words.filter(w=>!records[w.word]||records[w.word].nextReview<=now));setPicked(null);setReady(true)},[words]);
   const target=queue[0];
   if(!ready)return <section className="quizPage"><article className="quizCard card"><p>正在準備今日測驗…</p></article></section>;
   if(!target)return <section className="quizPage"><div className="quizIntro"><p>SPACED REPETITION</p><h2>今天的複習完成了</h2><span>答對的單字已排入間隔複習，不會在今天重複出現。</span></div><article className="quizCard card completeCard"><div className="completeIcon">✓</div><h3>本輪單字全部完成</h3><p>系統將依學習階段，在 3、7、14、30、60 天後安排複習。</p><strong>今天答對 {score} 題</strong></article></section>;
